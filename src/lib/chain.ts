@@ -174,7 +174,9 @@ export async function verifyChain(): Promise<{ valid: boolean; brokenAt?: string
   let prev = GENESIS_HASH;
   for (const e of events) {
     if (e.previousHash !== prev) return { valid: false, brokenAt: e.id };
-    const expected = await computeHash({ ...e, hash: undefined as never });
+    const { hash: _h, ...base } = e;
+    void _h;
+    const expected = await computeHash(base);
     if (expected !== e.hash) return { valid: false, brokenAt: e.id };
     prev = e.hash;
   }
